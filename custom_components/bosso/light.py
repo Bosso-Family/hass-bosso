@@ -209,6 +209,14 @@ class BossoLight(CoordinatorEntity[BossoCoordinator], LightEntity):
             active_color = active_color[:4]
             active_color[3] = 0
 
+        # RGBW strips carry colour temperature on the white channel. Use it when a colour
+        # temperature is requested, or when there is no colour to reuse (for example after a
+        # per-LED preset, where col is all black); otherwise the lights come out dark.
+        if ATTR_COLOR_TEMP_KELVIN in kwargs:
+            active_color = [0, 0, 0, 255]
+        elif ATTR_RGB_COLOR not in kwargs and not any(active_color):
+            active_color = [0, 0, 0, 255]
+
         col = [active_color, [0, 0, 0, 0], [0, 0, 0, 0]]
 
         # ---- CCT --------------------------------------------------------
